@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate YAML and profile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+
+      - name: Validate every YAML file
+        run: |
+          python - <<'PY'
+          import pathlib, sys, yaml
+
+          files = sorted(p for ext in ('*.yml', '*.yaml')
+                         for p in pathlib.Path('.').rglob(ext))
+          if not files:
+              sys.exit('YAML-файлов не найдено — проверять нечего')
+
+          broken = []
+          for path in files:
+              try:
+                  yaml.safe_load(path.read_text(encoding='utf-8'))
+                  print(f'ok    {path}')
+              except yaml.YAMLError as exc:
+                  broken.append(path)
+                  print(f'FAIL  {path}: {exc}')
+
+          print(f'\nПроверено файлов: {len(files)}, с ошибками: {len(broken)}')
+          sys.exit(1 if broken else 0)
+          PY
+
+      - name: Profile README must exist and be non-empty
+        run: |
+          test -s profile/README.md
+          echo "profile/README.md: $(wc -c < profile/README.md) байт"

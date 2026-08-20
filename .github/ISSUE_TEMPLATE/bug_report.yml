@@ -1,0 +1,27 @@
+name: Bug report · Баг
+description: Something is broken · Что-то не работает
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? · Что произошло?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour · Ожидаемое поведение
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Шаги воспроизведения
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: env
+    attributes:
+      label: Environment · Окружение
+      placeholder: OS, версия, браузер
